@@ -1,205 +1,148 @@
+# ENSANUT 2022: Cardiometabolic Risk Profiles and Obesity in Mexican Adults
 
-# Cardiometabolic Risk Profiles and Obesity in Mexican Adults: An Exploratory Analysis of ENSANUT 2022
+**AP6001 Probability and Statistics --- Final Project**\
+**Author:** Amado Espinosa\
+**Report date:** November 25, 2026
 
-## 1. Project overview
+## Project overview
 
-This project examines the association between obesity-related profiles and hypertension among Mexican adults, using data from Mexico's 2022 National Health and Nutrition Survey (ENSANUT 2022).
+This project examines the cross-sectional association between
+hypertension and the joint profile of severe obesity and abdominal
+obesity among Mexican adults, using data derived from Mexico's 2022
+National Health and Nutrition Survey (ENSANUT 2022).
 
-The analysis focuses on the joint classification of body mass index (BMI) and abdominal obesity, and its association with hypertension, accounting for relevant demographic characteristics and the complex survey design.
+The principal comparison is between:
 
-The primary comparison is **Obesity II/III with abdominal obesity** versus **Normal BMI without abdominal obesity**.
+-   **Comparison group:** adults with Obesity II/III and abdominal
+    obesity.
+-   **Reference group:** adults with normal BMI and no abdominal
+    obesity.
 
-The project is exploratory and observational. Its findings should not be interpreted as causal effects.
+The analysis uses a survey-weighted linear probability model and adjusts
+for age, age squared, sex, and the locality adjustment category
+(`estrato`).
 
-## 2. Research question
+## Main finding
 
-Among adults included in the analytical sample, how is the profile of Obesity II/III with abdominal obesity associated with hypertension, relative to normal BMI without abdominal obesity, after adjustment for age, age squared, sex, and the `estrato` adjustment category?
+The primary model estimates a conditional survey-weighted best linear
+projection (BLP) coefficient of **25.35 percentage points** for the
+comparison group relative to the reference group.
 
-## 3. Data and provenance
+-   **95% confidence interval:** 19.45 to 31.26 percentage points
+-   **Design-based standard error:** 3.00 percentage points
+-   **Analytical sample:** 8,044 adults
 
-The analysis uses ENSANUT 2022 adult-health and anthropometric information.
+The alternative specification using the adult survey weight
+(`ponde_f_adult`) produces an adjusted estimate of 25.59 percentage
+points (95% CI: 20.07 to 31.11).
 
-The original source datasets include:
+These estimates describe adjusted associations. Because the analysis is
+cross-sectional and observational, they do not establish a causal
+effect.
 
-- `ensadul2022_entrega_w.dta` — adult-health microdata.
-- `ensaantro2022_entrega_w.dta` — anthropometry microdata.
-- `SALUD/NUTRICION/DICCIONARIOS/` — supporting questionnaires, methodology documentation, Stata files, and exploratory materials.
+## Data and survey design
 
-The final R model reads the prepared analytical file:
+The report uses the prepared analytical dataset:
 
 `ENSANUT2022_cleaned_analytical.csv.gz`
 
-The compressed file is located in the repository root directory.
+The primary analysis uses the anthropometry-related survey weight
+(`ponde_f_anthro`). The sensitivity analysis uses the adult survey
+weight (`ponde_f_adult`).
 
-**Data-publication policy:** Individual-level ENSANUT survey data and restricted analytical datasets are not included in this public repository. Researchers must obtain the original datasets through the appropriate official channels and comply with their applicable terms of use.
+The survey design is specified with:
 
-**Data-provenance limitation:** The prepared CSV is an input to the final R analysis. The complete, verified sequence of steps that constructs this CSV from the original ENSANUT files is not yet documented in this repository. Therefore, the current workflow reproduces the analysis conditional on the prepared CSV being available; it should not yet be described as a fully automated, end-to-end reconstruction from the original microdata.
+-   **Sampling stratum:** `est_sel`
+-   **Primary sampling unit:** `upm`
+-   **Primary analysis weight:** `ponde_f_anthro`
+-   **Variance estimation:** Taylor linearization
 
-Before claiming full end-to-end reproducibility, the data-preparation workflow must be documented, including variable derivations, merge keys, exclusions, and the treatment of missing observations. These steps should be verified against the actual preparation code and source documentation rather than inferred from variable names alone.
+The analytical sample identifies 94 sampling strata, 432 distinct
+PSU-within-stratum combinations, and 338 design degrees of freedom.
 
-## 4. Analytical sample and survey design
+The report defines hypertension using prior affirmative diagnosis and
+measured blood pressure, and defines obesity profiles using BMI and
+sex-specific waist-circumference thresholds. Full operational
+definitions and sample restrictions are documented in the report.
 
-The complete-case analytical sample used for the reported model contains **8,044 adults**.
+## Repository contents
 
-The analysis uses:
+The reproducible project should contain the following files in the
+repository root:
 
-- 432 primary sampling units (PSUs), identified within sampling strata;
-- 94 sampling strata;
-- 338 survey-design degrees of freedom.
-
-The primary model uses the anthropometry expansion weight, `ponde_f_anthro`. The adult survey weight, `ponde_f_adult`, is used in a sensitivity analysis.
-
-The survey design is specified in R using the PSU, sampling-stratum, and weight variables, with nested PSUs and the `survey.lonely.psu = "adjust"` option.
-
-The variable `est_sel` identifies the sampling stratum in the survey design. The variable `estrato` is included separately as an adjustment covariate. These variables serve different purposes and should not be conflated.
-
-## 5. Variables and statistical specification
-
-**Outcome:** `hypertension`.
-
-Hypertension is operationally defined using either:
-
-- A prior affirmative report of physician-diagnosed hypertension; or
-- Elevated measured blood pressure, defined as mean systolic blood pressure ≥140 mmHg or mean diastolic blood pressure ≥90 mmHg.
-
-This is an operational research definition based on self-reported diagnosis and measured blood pressure. It should not be interpreted as an independent clinical diagnosis.
-
-**Exposure:** `model_category`, a joint BMI and abdominal-obesity profile.
-
-**Reference category:** `Normal | No abdominal obesity`.
-
-**Main comparison category:** `Obesity II/III | Abdominal obesity`.
-
-Abdominal obesity is classified using sex-specific waist-circumference thresholds.
-
-**Adjustment covariates:** `edad`, age squared, `sexo`, and `estrato`.
-
-The primary estimator is a survey-weighted linear probability model fitted with the R `survey` package using `svyglm(..., family = gaussian())`. Variance estimation uses Taylor-series linearization under the specified complex survey design.
-
-The reported coefficient is the conditional best linear projection coefficient for the comparison category relative to the reference category, holding the included covariates fixed. It is not a causal effect, an exact conditional-mean contrast, or a standardized population-average marginal prevalence difference.
-
-## 6. Main results
-
-For the comparison of Obesity II/III with abdominal obesity against the reference category, the primary model estimates:
-
-- **Coefficient:** 0.2535 (approximately 25.35 percentage points).
-- **Standard error:** 0.0300 (approximately 3.00 percentage points).
-- **95% confidence interval:** 0.1945 to 0.3126 (approximately 19.45 to 31.26 percentage points).
-
-The sensitivity model using `ponde_f_adult` estimates approximately **25.59 percentage points** for the same contrast and model specification.
-
-The similarity between the primary and sensitivity estimates indicates that the result is not substantially changed by this alternative survey-weight specification.
-
-These are adjusted observational associations. They should not be interpreted as evidence that the anthropometric profile causes hypertension.
-
-## 7. Project files and repository structure
-
-The planned public repository will contain the following structure:
-
-```text
-ENSANUT2022-Cardiometabolic-Risk/
+``` text
+ENSANUT2022_AP6001/
 ├── README.md
-├── data/
-│   └── README.md
-├── src/
-│   └── Ensanut_AP6001.R
-├── report/
-│   ├── ENSANUT2022_AP6001_report.qmd
-│   └── ENSANUT2022_AP6001_report.pdf
-├── outputs/
-│   ├── primary_model_results.csv
-│   └── ENSANUT_R_sessionInfo.txt
-└── .gitignore
+├── ENSANUT2022_AP6001_final_report.qmd
+├── ENSANUT2022_AP6001_final_report.pdf
+└── ENSANUT2022_cleaned_analytical.csv.gz
 ```
 
-The principal project files are:
+-   `ENSANUT2022_AP6001_final_report.qmd` --- Quarto source for the
+    analysis and report.
+-   `ENSANUT2022_AP6001_final_report.pdf` --- rendered final report.
+-   `ENSANUT2022_cleaned_analytical.csv.gz` --- prepared analytical
+    dataset used by the QMD.
+-   `README.md` --- project description and reproduction instructions.
 
-| File or directory | Role |
-|---|---|
-| `Ensanut_AP6001.R` | Main R analysis, data-quality audits, and adult-weight sensitivity analysis |
-| `ENSANUT2022_AP6001_report.qmd` | Quarto source for the research report |
-| `ENSANUT2022_AP6001_report.pdf` | Rendered report generated from the Quarto source |
-| `ENSANUT2022_cleaned_analytical.csv.gz` | Compressed prepared analytical dataset consumed by the main R script; redistribution is subject to the applicable data-use permissions. |
-| `ensadul2022_entrega_w.dta` | Original adult ENSANUT public-use microdata; not included in this repository |
-| `ensaantro2022_entrega_w.dta` | Original anthropometry ENSANUT public-use microdata; not included in this repository |
-| `SALUD/NUTRICION/DICCIONARIOS/` | Supporting documentation and exploratory materials; individual files must be reviewed before publication |
-| `ensanut2022.R` | Introductory R exercises; not part of the principal analytical workflow |
+The QMD looks for the analytical CSV in the repository root or in a
+`processed_data/` subdirectory. Keeping the QMD and compressed CSV
+together in the repository root is the simplest arrangement.
 
-The existing `test_model.py` and older exploratory materials are not identified as steps required to reproduce the reported R model.
-
-Individual-level survey data, restricted analytical datasets, and any other files containing potentially identifiable or confidential information will not be published.
-
-## 8. Reproducing the current analysis
+## Reproducing the report
 
 ### Requirements
 
-- R and RStudio, or an R command-line installation.
-- Quarto, to render the report.
-- R packages `survey`, `dplyr`, and `knitr`. The report may require additional packages specified in its setup chunk.
+-   R
+-   [Quarto](https://quarto.org/)
+-   A working LaTeX installation for PDF rendering
+-   R packages: `survey`, `knitr`, and `ggplot2`
 
-Install the core packages if needed:
+Install the required R packages, if needed:
 
-```r
-install.packages(c("survey", "dplyr", "knitr"))
+``` r
+install.packages(c("survey", "knitr", "ggplot2"))
 ```
 
-### Run the R analysis
+From the repository root, render the PDF with:
 
-The current `Ensanut_AP6001.R` script defines the project directory using an absolute path on the original author's computer. If running the project elsewhere, update `base_dir` in the script to the local project directory before execution.
-
-From the project root in R:
-
-```r
-source("Ensanut_AP6001.R")
+``` bash
+quarto render ENSANUT2022_AP6001_final_report.qmd --to pdf
 ```
 
-The prepared analytical dataset must be available locally in the repository root directory:
+The QMD also declares a Word output format. To render a Word document
+instead, use:
 
-ENSANUT2022_cleaned_analytical.csv.gz
-
-The R script reads the compressed CSV directly; manual decompression is not required.
-
-Researchers will need to obtain the original ENSANUT datasets through the appropriate official channels and prepare the analytical dataset before running the model.
-
-### Render the report
-
-From the project root in a terminal:
-
-```bash
-quarto render ENSANUT2022_AP6001_report.qmd
+``` bash
+quarto render ENSANUT2022_AP6001_final_report.qmd --to docx
 ```
 
-The report's data path and the R script's output paths should be checked when running from a different working directory. Confirm that the rendered report corresponds to the current version of the R script and analytical dataset before submission.
+## Scope and limitations
 
-## 9. Scope and limitations
+-   The study is observational and cross-sectional; the results should
+    not be interpreted causally.
+-   The primary estimate is a conditional BLP coefficient, not a risk
+    ratio, odds ratio, or standardized marginal prevalence difference.
+-   The primary model is a complete-case analysis of 8,044 adults.
+-   The composite cardiometabolic outcome considered during the
+    project's initial motivation was not analyzed; no estimate is
+    reported for it.
+-   The waist circumference--systolic blood pressure analysis is
+    exploratory and is identified as such in the report.
+-   The planned design-respecting bootstrap was not completed. Primary
+    confidence intervals use Taylor linearization under the specified
+    survey design.
 
-The primary outcome in the final reported analysis is hypertension alone. A composite cardiometabolic outcome was part of the initial research motivation, but it was not evaluated in the reported final analysis. No composite-outcome estimate or complete-case sample size is claimed.
+For the full methods, results, references, and limitations, consult the
+final PDF report.
 
-Other limitations include:
+## Citation
 
-- The cross-sectional observational design does not establish causality.
-- Diabetes and dyslipidemia have not yet been analyzed as outcomes.
-- The operational definition of hypertension combines self-reported diagnosis and measured blood pressure.
-- Possible residual confounding and measurement or classification error in anthropometric variables.
-- Restrictions imposed by the available survey variables and analytical sample.
+If referencing this project, cite the report:
 
-Exploratory data-quality audits, including the investigation of discrepancies between age variables, are retained in the R script to document checks performed during analysis. They should be distinguished from the primary model and its reported sensitivity analysis.
+Espinosa, A. (2026). *Cardiometabolic Risk Profiles and Obesity in
+Mexican Adults: An Exploratory Analysis of ENSANUT 2022*. AP6001
+Probability and Statistics final project.
 
-## 10. Future research
-
-This exploratory analysis focuses on hypertension as the cardiometabolic outcome. Further work will extend the analysis to diabetes and dyslipidemia as separate outcomes (estimands), examining their associations with obesity and abdominal-obesity profiles.
-
-This subsequent analysis will broaden the assessment of cardiometabolic risk among Mexican adults using ENSANUT data.
-
-## 11. Reproducibility status
-
-The current project supports reproduction of the reported model **provided that the prepared analytical CSV is available and the project paths are configured correctly**.
-
-Full end-to-end reproducibility requires:
-
-- Adding and documenting the verified data-preparation workflow from the original ENSANUT microdata.
-- Documenting variable definitions, data merges, exclusions, and missing-data handling.
-- Checking all report outputs against a fresh execution of the analysis.
-- Recording the R and package environment, for example, with `sessionInfo()`.
-
-The repository documents an exploratory academic research project using ENSANUT 2022. It is not a clinical decision-support tool and does not provide individual medical recommendations.
+The report's reference list includes the ENSANUT 2022 survey methodology
+publication and other methodological sources.
